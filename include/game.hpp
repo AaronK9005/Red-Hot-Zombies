@@ -23,6 +23,10 @@ struct Game
 private:
     void updateBullets(float dt);
     void updateEnemies(float dt);
+    void collideBulletsAndEnemies();
+    void eraseDeadBullets();
+    void eraseDeadEnemies();
 
     void repeatedlyPrintPlayerPos() const;
+    void repeatedlyPrintEnemyCount() const;
 };

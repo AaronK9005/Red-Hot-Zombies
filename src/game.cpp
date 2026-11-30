@@ -68,17 +68,17 @@ void Game::update(const PlayerInput& input, float dt)
 
     updateBullets(dt);
     updateEnemies(dt);
+    collideBulletsAndEnemies();
+    eraseDeadBullets();
+    eraseDeadEnemies();
 
+    repeatedlyPrintEnemyCount();
 }
 
 void Game::updateBullets(float dt)
 {
     for (Bullet& bullet : m_data.bullets)
         bullet.update(dt);
-
-    std::erase_if(m_data.bullets, [](const Bullet& bullet){
-        return !bullet.isAlive();
-    }); 
 }
 
 void Game::updateEnemies(float dt)
@@ -88,9 +88,7 @@ void Game::updateEnemies(float dt)
     static RepeatingTimer repTimer(seconds(1));
     if (repTimer.update())
     {
-        m_data.enemies.emplace_back(player + glm::vec2(500.0f, 0.0f));
-        
-        std::cout << std::format("enemies: {}\n", m_data.enemies.size());
+        m_data.enemies.emplace_back(player + glm::vec2(200.0f, 0.0f));
     }
 
     for (Enemy& enemy : m_data.enemies)
@@ -104,6 +102,41 @@ void Game::updateEnemies(float dt)
     }
 }
 
+void Game::collideBulletsAndEnemies()
+{
+    constexpr float collision_len2 = (Bullet::radius + Enemy::size / 2.0f) * (Bullet::radius + Enemy::size / 2.0f);
+
+    for (Enemy& enemy : m_data.enemies)
+    {
+        for (Bullet& bullet : m_data.bullets)
+        {
+            if (!bullet.isAlive()) continue;
+
+            glm::vec2 diff = bullet.m_position - enemy.m_position;
+            float len2 = diff.x * diff.x + diff.y * diff.y;
+            if (len2 <= collision_len2)
+            {
+                bullet.m_lifetime = 0.0f;
+                enemy.die();
+            }
+        }
+    }
+}
+
+void Game::eraseDeadBullets()
+{
+    std::erase_if(m_data.bullets, [](const Bullet& bullet){
+        return !bullet.isAlive();
+    }); 
+}
+
+void Game::eraseDeadEnemies()
+{
+    std::erase_if(m_data.enemies, [](const Enemy& enemy){
+        return enemy.isDead();
+    });
+}
+
 void Game::repeatedlyPrintPlayerPos() const
 {
     static RepeatingTimer repTimer(milliseconds(500));
@@ -111,5 +144,15 @@ void Game::repeatedlyPrintPlayerPos() const
     if (repTimer.update())
     {
         std::cout << std::format("player: ({},{})\n", m_data.player.m_position.x, m_data.player.m_position.y);
+    }
+}
+
+void Game::repeatedlyPrintEnemyCount() const
+{
+    static RepeatingTimer repTimer(milliseconds(500));
+
+    if (repTimer.update())
+    {
+        std::cout << std::format("enemies: {}\n", m_data.enemies.size());
     }
 }

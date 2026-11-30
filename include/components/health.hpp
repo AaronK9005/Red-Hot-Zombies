@@ -10,6 +10,7 @@ struct HealthComponent
     HealthComponent() = default;
     HealthComponent(int max);
 
+    bool isDead() const { return m_health == 0; }
     int modify(int value); // returns post modify health
     void die() { m_health = 0; }
     void max() { m_health = m_maxHealth; }
