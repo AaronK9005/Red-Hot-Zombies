@@ -17,11 +17,12 @@ void Renderer::render(const Game& game)
 {
     const auto& gData = game.m_data; // game data
 
-    // game.m_paused
     clearFrame();
 
+    // global brighness
     float brightness = game.m_paused ? PAUSE_BRIGHTNESS : 1.0f;
     
+    // init shader
     m_shader->use();
     m_shader->setFloat("brightness", brightness);
     m_shader->setMat4("view", m_camera->getViewMatrix());
@@ -29,16 +30,26 @@ void Renderer::render(const Game& game)
     renderBackground(game);
     glCheckError();
 
-    m_shader->setBool("useColor", true);
-    m_shader->setVec3("color", gData.player.m_color);
-    renderRect(gData.player.m_position, glm::vec2(gData.player.m_size), gData.player.m_rotation);
-
+    // bullets
     m_shader->setBool("useColor", true);
     m_shader->setVec3("color", glm::vec3(0.1f));
     for (const Bullet& bullet : gData.bullets)
     {
         renderCircle(bullet.m_position, Bullet::radius);
     }
+
+    // enemies
+    m_shader->setBool("useColor", true);
+    m_shader->setVec3("color", Enemy::baseColor);
+    for (const Enemy& enemy : gData.enemies)
+    {
+        renderRect(enemy.m_position, glm::vec2(Enemy::size), enemy.m_rotation);
+    }
+
+    // player
+    m_shader->setBool("useColor", true);
+    m_shader->setVec3("color", gData.player.m_color);
+    renderRect(gData.player.m_position, glm::vec2(gData.player.m_size), gData.player.m_rotation);
 }
 
 bool Renderer::init(const Window& window, const Shader& shader, const Camera2D& camera)

@@ -21,5 +21,8 @@ struct Game
     PlayerInput handleInput();
     void update(const PlayerInput& input, float dt);
 private:
-    void updateBullets(float dt); // returns new number of bullets
+    void updateBullets(float dt);
+    void updateEnemies(float dt);
+
+    void repeatedlyPrintPlayerPos() const;
 };

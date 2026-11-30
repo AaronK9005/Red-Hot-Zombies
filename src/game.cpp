@@ -60,20 +60,15 @@ void Game::update(const PlayerInput& input, float dt)
     if (input.fire)
     {
         m_data.bullets.emplace_back(
-            m_data.player.m_position + faceDir * m_data.player.m_size / (float)glm::sqrt(2),
+            m_data.player.m_position + faceDir * m_data.player.m_size / 2.f,
             faceDir,
             2.0f // lifetime in seconds
         );
     }
 
     updateBullets(dt);
+    updateEnemies(dt);
 
-    static RepeatingTimer repTimer(milliseconds(500));
-
-    if (repTimer.update())
-    {
-        std::cout << std::format("player: ({},{})\n", m_data.player.m_position.x, m_data.player.m_position.y);
-    }
 }
 
 void Game::updateBullets(float dt)
@@ -84,4 +79,37 @@ void Game::updateBullets(float dt)
     std::erase_if(m_data.bullets, [](const Bullet& bullet){
         return !bullet.isAlive();
     }); 
+}
+
+void Game::updateEnemies(float dt)
+{
+    glm::vec2 player = m_data.player.m_position;
+    
+    static RepeatingTimer repTimer(seconds(1));
+    if (repTimer.update())
+    {
+        m_data.enemies.emplace_back(player + glm::vec2(500.0f, 0.0f));
+        
+        std::cout << std::format("enemies: {}\n", m_data.enemies.size());
+    }
+
+    for (Enemy& enemy : m_data.enemies)
+    {
+        enemy.lookAt(player);
+        
+        glm::vec2 diff = player - enemy.m_position;
+        if (glm::length(diff) < (Enemy::size + m_data.player.m_size) / 2) continue;
+
+        enemy.m_position += enemy.faceDir() * enemy.m_speed * dt;
+    }
+}
+
+void Game::repeatedlyPrintPlayerPos() const
+{
+    static RepeatingTimer repTimer(milliseconds(500));
+
+    if (repTimer.update())
+    {
+        std::cout << std::format("player: ({},{})\n", m_data.player.m_position.x, m_data.player.m_position.y);
+    }
 }
