@@ -9,6 +9,9 @@
 #include <iostream>
 #include <algorithm>
 #include <magic_enum.hpp>
+#include <imgui.h>
+#include <backends/imgui_impl_glfw.h>
+#include <backends/imgui_impl_opengl3.h>
 
 // debug
 #include "timer.hpp"
@@ -50,6 +53,9 @@ void Renderer::render(const Game& game)
     m_shader->setBool("useColor", true);
     m_shader->setVec3("color", gData.player.m_color);
     renderRect(gData.player.m_position, glm::vec2(gData.player.m_size), gData.player.m_rotation);
+
+    renderUI(game);
+    DrawDebugWindow();
 }
 
 bool Renderer::init(const Window& window, const Shader& shader, const Camera2D& camera)
@@ -95,40 +101,6 @@ void Renderer::clearFrame() const
     glClear(GL_COLOR_BUFFER_BIT);
 }
 
-void Renderer::renderRect(const glm::vec2& position, const glm::vec2& size) const
-{
-    glm::mat4 model(1.0f);
-    model = glm::translate(model, glm::vec3(position, 0.0f));
-    model = glm::scale(model, glm::vec3(size, 0.0f));
-
-    m_shader->setMat4("model", model);
-
-    m_meshes[(int)Shape::Rect].draw();
-}
-
-void Renderer::renderRect(const glm::vec2& position, const glm::vec2& size, float rotation_rad) const
-{
-    glm::mat4 model(1.0f);
-    model = glm::translate(model, glm::vec3(position, 0.0f));
-    model = glm::rotate(model, rotation_rad, Axis::Z);
-    model = glm::scale(model, glm::vec3(size, 1.0f));
-
-    m_shader->setMat4("model", model);
-
-    m_meshes[(int)Shape::Rect].draw();
-}
-
-void Renderer::renderCircle(const glm::vec2& center, float radius) const
-{
-    glm::mat4 model(1.0f);
-    model = glm::translate(model, glm::vec3(center, 0.0f));
-    model = glm::scale(model, glm::vec3(radius, radius, 0.0f));
-
-    m_shader->setMat4("model", model);
-
-    m_meshes[(int)Shape::Circle].draw();
-}
-
 void Renderer::renderBackground(const Game& game) const
 {
     // glDisable(GL_DEPTH_TEST);
@@ -163,6 +135,123 @@ void Renderer::renderBackground(const Game& game) const
     // glDepthMask(GL_TRUE);
     // glEnable(GL_DEPTH_TEST);
 }
+
+void Renderer::renderUI(const Game& game) const
+{
+    ImGui::SetNextWindowSize(
+        ImVec2(300, 100),
+        ImGuiCond_FirstUseEver
+    );
+
+    ImGui::SetNextWindowPos(
+        ImVec2(20, 20),
+        ImGuiCond_FirstUseEver
+    );
+
+    ImGui::Begin("Debug window");
+
+    ImGui::Text("Hello to Red Hot Zombies!");
+
+    ImGui::Text("Player position: %.2f, %.2f",
+        game.m_data.player.m_position.x,
+        game.m_data.player.m_position.y
+    );
+
+    ImGui::Text("Number of enemies: %zu", game.m_data.enemies.size());
+
+    ImGui::End();
+}
+
+void Renderer::DrawDebugWindow() const
+{
+    ImGuiIO& io = ImGui::GetIO();
+
+    ImGui::SetNextWindowPos(
+        ImVec2(330, 20),
+        ImGuiCond_FirstUseEver
+    );
+
+    ImGui::Begin("IO Inspector");
+
+    ImGui::Text("Performance");
+    ImGui::Separator();
+
+    ImGui::Text("FPS: %.1f", io.Framerate);
+    ImGui::Text("Delta Time: %.4f", io.DeltaTime);
+
+    ImGui::Spacing();
+
+    ImGui::Text("Display");
+    ImGui::Separator();
+
+    ImGui::Text(
+        "Width: %.0f",
+        io.DisplaySize.x
+    );
+
+    ImGui::Text(
+        "Height: %.0f",
+        io.DisplaySize.y
+    );
+
+    ImGui::Spacing();
+
+    ImGui::Text("Input");
+    ImGui::Separator();
+
+    ImGui::Text(
+        "Want Capture Mouse: %s",
+        io.WantCaptureMouse ? "YES" : "NO"
+    );
+
+    ImGui::Text(
+        "Want Capture Keyboard: %s",
+        io.WantCaptureKeyboard ? "YES" : "NO"
+    );
+
+    ImGui::Text(
+        "Want Text Input: %s",
+        io.WantTextInput ? "YES" : "NO"
+    );
+
+    ImGui::End();
+}
+
+    #pragma region |> shapes <|
+    void Renderer::renderRect(const glm::vec2& position, const glm::vec2& size) const
+    {
+        glm::mat4 model(1.0f);
+        model = glm::translate(model, glm::vec3(position, 0.0f));
+        model = glm::scale(model, glm::vec3(size, 0.0f));
+
+        m_shader->setMat4("model", model);
+
+        m_meshes[(int)Shape::Rect].draw();
+    }
+
+    void Renderer::renderRect(const glm::vec2& position, const glm::vec2& size, float rotation_rad) const
+    {
+        glm::mat4 model(1.0f);
+        model = glm::translate(model, glm::vec3(position, 0.0f));
+        model = glm::rotate(model, rotation_rad, Axis::Z);
+        model = glm::scale(model, glm::vec3(size, 1.0f));
+
+        m_shader->setMat4("model", model);
+
+        m_meshes[(int)Shape::Rect].draw();
+    }
+
+    void Renderer::renderCircle(const glm::vec2& center, float radius) const
+    {
+        glm::mat4 model(1.0f);
+        model = glm::translate(model, glm::vec3(center, 0.0f));
+        model = glm::scale(model, glm::vec3(radius, radius, 0.0f));
+
+        m_shader->setMat4("model", model);
+
+        m_meshes[(int)Shape::Circle].draw();
+    }
+    #pragma endregion ---------------------------------
 
 #pragma endregion ---------------------------------
 

@@ -23,6 +23,7 @@ private:
     };
 
     void destroy();
+    bool initImgui();
 
 public:
     Window();
@@ -37,6 +38,9 @@ public:
     bool hasSizeChanged();
     void pollEvents();
     void swapBuffers();
+
+    void newImguiFrame() const;
+    void endImguiFrame() const;
 
     glm::ivec2 getWinSize() const { return m_winSize; }
     GLFWwindow* getGLFWwindow() const { return m_window; }

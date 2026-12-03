@@ -2,6 +2,9 @@
 
 #include "pch.hpp"
 #include <gl/GL.h>
+#include <imgui.h>
+#include <backends/imgui_impl_glfw.h>
+#include <backends/imgui_impl_opengl3.h>
 
 Window::Window() {}
 
@@ -87,6 +90,12 @@ bool Window::init()
         return false;
     }
 
+    if (!initImgui())
+    {
+        std::cerr << "failed to init ImGui" << std::endl;
+        return false;
+    }
+
     return true;
 }
 
@@ -138,4 +147,37 @@ void Window::swapBuffers()
     glfwSwapBuffers(m_window);
 }
 
+bool Window::initImgui()
+{
+    IMGUI_CHECKVERSION();
 
+    ImGui::CreateContext();
+
+    ImGuiStyle& style = ImGui::GetStyle();
+
+    style.ScaleAllSizes(1.5f);
+
+    ImGuiIO& io = ImGui::GetIO();
+
+    ImGui::StyleColorsDark();
+
+    ImGui_ImplGlfw_InitForOpenGL(m_window, true);
+    ImGui_ImplOpenGL3_Init("#version 130");
+
+    return true;
+}
+
+void Window::newImguiFrame() const
+{
+    ImGui_ImplOpenGL3_NewFrame();
+    ImGui_ImplGlfw_NewFrame();
+    ImGui::NewFrame();
+}
+
+void Window::endImguiFrame() const
+{
+    ImGui::Render();
+    ImGui_ImplOpenGL3_RenderDrawData(
+            ImGui::GetDrawData()
+    );
+}

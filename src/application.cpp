@@ -49,6 +49,7 @@ void Application::run()
     while (running)
     {
         Input::beginFrame();
+        window.newImguiFrame();
 
         window.processInput();
 
@@ -82,6 +83,7 @@ void Application::run()
 
         renderer.render(game);        
 
+        window.endImguiFrame();
         window.swapBuffers();
     }
 }

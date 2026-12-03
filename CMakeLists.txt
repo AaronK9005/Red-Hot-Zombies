@@ -15,6 +15,7 @@ set(GLFW_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
 
 add_subdirectory(thirdparty/glfw)
 add_subdirectory(thirdparty/magic_enum-0.9.8)
+add_subdirectory(thirdparty/imgui-docking)
 
 add_library(glad STATIC thirdparty/glad/src/gl.c)
 target_include_directories(glad PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/thirdparty/glad/include")
@@ -52,4 +53,5 @@ target_link_libraries("${CMAKE_PROJECT_NAME}" PRIVATE
     glad
     OpenGL::GL
     magic_enum
+    imgui
 )

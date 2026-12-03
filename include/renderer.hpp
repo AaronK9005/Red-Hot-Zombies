@@ -59,6 +59,8 @@ private:
     void renderCircle(const glm::vec2& center, float radius) const;
 
     void renderBackground(const Game& game) const;
+    void renderUI(const Game& game) const;
+    void DrawDebugWindow() const;
 
     bool initBackgroundShader();
     void initRectMeshData();
