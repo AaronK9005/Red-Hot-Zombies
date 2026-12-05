@@ -7,6 +7,7 @@ struct HealthComponent
     int m_health = DEFAULT;
     int m_maxHealth = DEFAULT;
 
+public:
     HealthComponent() = default;
     HealthComponent(int max);
 

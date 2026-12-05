@@ -72,7 +72,7 @@ void Game::update(const PlayerInput& input, float dt)
     eraseDeadBullets();
     eraseDeadEnemies();
 
-    repeatedlyPrintEnemyCount();
+    // repeatedlyPrintEnemyCount();
 }
 
 void Game::updateBullets(float dt)
@@ -108,6 +108,8 @@ void Game::collideBulletsAndEnemies()
 
     for (Enemy& enemy : m_data.enemies)
     {
+        if (enemy.isDead()) continue;
+
         for (Bullet& bullet : m_data.bullets)
         {
             if (!bullet.isAlive()) continue;

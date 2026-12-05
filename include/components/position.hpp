@@ -7,6 +7,7 @@ struct PositionComponent
     glm::vec2 m_position{0.0f};
     float m_rotation = 0.0f; // radians
 
+public:
     PositionComponent() = default;
     PositionComponent(glm::vec2 const& position, float rotation_deg = 0.0f);
 
