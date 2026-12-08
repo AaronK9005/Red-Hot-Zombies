@@ -15,6 +15,7 @@
 
 // debug
 #include "timer.hpp"
+#include "platform/debug.hpp"
 
 void Renderer::render(const Game& game)
 {
@@ -53,9 +54,11 @@ void Renderer::render(const Game& game)
     m_shader->setBool("useColor", true);
     m_shader->setVec3("color", gData.player.m_color);
     renderRect(gData.player.m_position, glm::vec2(gData.player.m_size), gData.player.m_rotation);
+    renderCircle(gData.player.m_position, gData.player.m_size);
+    glCheckError();
 
-    renderUI(game);
-    DrawDebugWindow();
+    // renderUI(game);
+    DrawDebugWindow(game);
 }
 
 bool Renderer::init(const Window& window, const Shader& shader, const Camera2D& camera)
@@ -136,80 +139,50 @@ void Renderer::renderBackground(const Game& game) const
     // glEnable(GL_DEPTH_TEST);
 }
 
-void Renderer::renderUI(const Game& game) const
+void Renderer::DrawDebugWindow(const Game& game) const
 {
-    ImGui::SetNextWindowSize(ImVec2(300, 100));
+    ImGui::SetNextWindowSize(ImVec2(250, 100), ImGuiCond_Once);
+    ImGui::SetNextWindowPos(ImVec2(20, 20), ImGuiCond_Once);
 
-    ImGui::SetNextWindowPos(ImVec2(20, 20));
-
-    ImGui::Begin("Debug window");
-
-    ImGui::Text("Hello to Red Hot Zombies!");
-
-    ImGui::Text("Player position: %.2f, %.2f",
-        game.m_data.player.m_position.x,
-        game.m_data.player.m_position.y
-    );
-
-    ImGui::Text("Number of enemies: %zu", game.m_data.enemies.size());
-
-    ImGui::End();
-}
-
-void Renderer::DrawDebugWindow() const
-{
     ImGuiIO& io = ImGui::GetIO();
 
-    ImGui::SetNextWindowPos(
-        ImVec2(330, 20),
-        ImGuiCond_FirstUseEver
-    );
-
-    ImGui::Begin("IO Inspector");
+    ImGui::Begin("Debug inspector", nullptr, ImGuiWindowFlags_AlwaysAutoResize);
 
     ImGui::Text("Performance");
     ImGui::Separator();
-
-    ImGui::Text("FPS: %.1f", io.Framerate);
-    ImGui::Text("Delta Time: %.4f", io.DeltaTime);
-
+        ImGui::Text("FPS: %.1f", io.Framerate);
+        ImGui::Text("Delta Time: %.4f", io.DeltaTime);
     ImGui::Spacing();
 
-    ImGui::Text("Display");
+    ImGui::Text("Game data");
     ImGui::Separator();
-
-    ImGui::Text(
-        "Width: %.0f",
-        io.DisplaySize.x
-    );
-
-    ImGui::Text(
-        "Height: %.0f",
-        io.DisplaySize.y
-    );
-
+        if (ImGui::CollapsingHeader("Player"))
+        {
+            ImGui::Text("Player position: %7.2f, %7.2f",
+                game.m_data.player.m_position.x,
+                game.m_data.player.m_position.y
+            );
+            ImGui::Text("Player health: %d/%d|",
+                game.m_data.player.m_health,
+                game.m_data.player.m_maxHealth
+            );
+        }
+        if (ImGui::CollapsingHeader("Enemies"))
+        {
+            ImGui::Text("Number of enemies: %zu", game.m_data.enemies.size());
+        }
     ImGui::Spacing();
 
-    ImGui::Text("Input");
+    ImGui::Text("Display & input");
     ImGui::Separator();
-
-    ImGui::Text("Mouse down: %d", ImGui::IsMouseDown(ImGuiMouseButton_Left));
-        
-    ImGui::Text(
-        "Want Capture Mouse: %s",
-        io.WantCaptureMouse ? "YES" : "NO"
-    );
-
-    ImGui::Text(
-        "Want Capture Keyboard: %s",
-        io.WantCaptureKeyboard ? "YES" : "NO"
-    );
-
-    ImGui::Text(
-        "Want Text Input: %s",
-        io.WantTextInput ? "YES" : "NO"
-    );
-
+        ImGui::Text("Width: %.0f",io.DisplaySize.x);
+        ImGui::Text("Height: %.0f",io.DisplaySize.y);
+    ImGui::Spacing();
+        ImGui::Text("Want Capture Mouse: %s",io.WantCaptureMouse ? "YES" : "NO");
+        ImGui::Text("Want Capture Keyboard: %s",io.WantCaptureKeyboard ? "YES" : "NO");
+        ImGui::Text("Want Text Input: %s",io.WantTextInput ? "YES" : "NO");
+    ImGui::Spacing();
+    
     ImGui::End();
 }
 
@@ -273,7 +246,7 @@ void Renderer::initCircleMeshData()
 {
     std::vector<Vertex> verts;
     std::vector<unsigned> inds;
-    verts.reserve(Circle::segments * 2 + 1);
+    verts.reserve(Circle::segments + 1);
     inds.reserve(Circle::segments * 3);
 
     const float increment = glm::radians(360.0f / Circle::segments);
@@ -299,6 +272,22 @@ void Renderer::initCircleMeshData()
         .m_vertices = std::move(verts),
         .m_indices = std::move(inds)
     };
+
+    // test
+    // m_meshDatas[(int)Shape::Circle] = MeshData{
+    //     .m_vertices = {
+    //         { { 0.0f, 0.0f}, { 0.0f, 0.0f} },
+    //         { { 1.0f, 0.0f}, { 1.0f, 0.0f} },
+    //         { { 0.5f, 1.0f}, { 0.5f, 1.0f} },
+
+    //         { {-0.5f, 1.0f}, {-0.5f, 1.0f} },
+    //         { {-1.0f, 0.0f}, {-1.0f, 0.0f} }
+    //     },
+    //     .m_indices = {
+    //         0, 1, 2,
+    //         0, 3, 4
+    //     }
+    // };
 }
 
 bool Renderer::initTextures()

@@ -60,7 +60,7 @@ private:
 
     void renderBackground(const Game& game) const;
     void renderUI(const Game& game) const;
-    void DrawDebugWindow() const;
+    void DrawDebugWindow(const Game& game) const;
 
     bool initBackgroundShader();
     void initRectMeshData();
