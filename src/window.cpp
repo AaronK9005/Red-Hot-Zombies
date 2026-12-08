@@ -90,12 +90,6 @@ bool Window::init()
         return false;
     }
 
-    if (!initImgui())
-    {
-        std::cerr << "failed to init ImGui" << std::endl;
-        return false;
-    }
-
     return true;
 }
 
@@ -162,7 +156,7 @@ bool Window::initImgui()
     ImGui::StyleColorsDark();
 
     ImGui_ImplGlfw_InitForOpenGL(m_window, true);
-    ImGui_ImplOpenGL3_Init("#version 130");
+    ImGui_ImplOpenGL3_Init("#version 330");
 
     return true;
 }

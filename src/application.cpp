@@ -32,6 +32,13 @@ bool Application::init()
     Input::init(window.getGLFWwindow());
     Input::setViewAndProjectionMatrices(m_camera.getViewMatrix(), renderer.getProjectionMatrix());
 
+    if (!window.initImgui())
+    {
+        std::cerr << "failed to init ImGui" << std::endl;
+        return false;
+    }
+
+
     if (!game.init(window.getWinSize()))
     {
         return false;

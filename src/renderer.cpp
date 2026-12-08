@@ -138,15 +138,9 @@ void Renderer::renderBackground(const Game& game) const
 
 void Renderer::renderUI(const Game& game) const
 {
-    ImGui::SetNextWindowSize(
-        ImVec2(300, 100),
-        ImGuiCond_FirstUseEver
-    );
+    ImGui::SetNextWindowSize(ImVec2(300, 100));
 
-    ImGui::SetNextWindowPos(
-        ImVec2(20, 20),
-        ImGuiCond_FirstUseEver
-    );
+    ImGui::SetNextWindowPos(ImVec2(20, 20));
 
     ImGui::Begin("Debug window");
 
@@ -199,6 +193,8 @@ void Renderer::DrawDebugWindow() const
     ImGui::Text("Input");
     ImGui::Separator();
 
+    ImGui::Text("Mouse down: %d", ImGui::IsMouseDown(ImGuiMouseButton_Left));
+        
     ImGui::Text(
         "Want Capture Mouse: %s",
         io.WantCaptureMouse ? "YES" : "NO"

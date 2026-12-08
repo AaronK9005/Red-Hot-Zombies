@@ -327,22 +327,13 @@ namespace Input
         });
 
         glfwSetCursorPosCallback(glfwWindow, [](GLFWwindow* window, double xpos, double ypos){
-            prevMouse_x = mouse_x;
-            prevMouse_y = mouse_y;
-
             mouse_x = xpos;
             mouse_y = ypos;
-
-            int width, height;
-            glfwGetWindowSize(window, &width, &height);
-
-            ndcX = 2.0f * mouse_x / width - 1.0f;
-            ndcY = 1.0f - 2.0f * mouse_y / height;
         });
 
         glfwSetScrollCallback(glfwWindow, [](GLFWwindow* window, double xoffset, double yoffset){
-            scroll_x = xoffset;
-            scroll_y = yoffset;
+            scroll_x += xoffset;
+            scroll_y += yoffset;
         });
 
         glfwGetCursorPos(glfwWindow, &mouse_x, &mouse_y);
@@ -430,6 +421,18 @@ namespace Input
     {
         previousKeyboard = currentKeyboard;
         previousMouse = currentMouse;
+
+        prevMouse_x = mouse_x;
+        prevMouse_y = mouse_y;
+
+        scroll_x = 0.0;
+        scroll_y = 0.0;
+
+        int width, height;
+        glfwGetWindowSize(window, &width, &height);
+
+        ndcX = 2.0f * mouse_x / width - 1.0f;
+        ndcY = 1.0f - 2.0f * mouse_y / height;
     }
 
     // * old stuff *

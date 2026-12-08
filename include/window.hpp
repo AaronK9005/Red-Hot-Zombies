@@ -23,7 +23,6 @@ private:
     };
 
     void destroy();
-    bool initImgui();
 
 public:
     Window();
@@ -33,6 +32,7 @@ public:
     Window& operator=(const Window&) = delete;
 
     bool init();
+    bool initImgui();
     bool shouldClose() const;
     void processInput(); // temporary handles specific keys, before I implement scenes
     bool hasSizeChanged();
