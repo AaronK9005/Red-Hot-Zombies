@@ -12,7 +12,7 @@ public:
     PositionComponent(glm::vec2 const& position, float rotation_deg = 0.0f);
 
     void setRotation(float deg) { m_rotation = glm::radians(deg); }
-    float getRotation() const { return glm::degrees(m_rotation); }
+    float getRotationDeg() const { return glm::degrees(m_rotation); }
 
     glm::vec2 faceDir() const;
     
