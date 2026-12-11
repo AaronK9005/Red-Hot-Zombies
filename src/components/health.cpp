@@ -10,6 +10,12 @@ int HealthComponent::modify(int value)
     return m_health;
 }
 
+int HealthComponent::takeDamage(int dmg)
+{
+    m_health = std::clamp(m_health - dmg, 0, m_maxHealth);
+    return m_health;
+}
+
 float HealthComponent::percentage() const
 {
     return 

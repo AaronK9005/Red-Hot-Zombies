@@ -26,6 +26,10 @@ private:
     void collideBulletsAndEnemies();
     void eraseDeadBullets();
     void eraseDeadEnemies();
+    void enemiesAttackPlayer();
+
+    Player& player() { return m_data.player; }
+    const Player& Player() const { return m_data.player; }
 
     void repeatedlyPrintPlayerPos() const;
     void repeatedlyPrintEnemyCount() const;

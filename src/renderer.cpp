@@ -42,13 +42,28 @@ void Renderer::render(const Game& game)
         renderCircle(bullet.m_position, Bullet::radius);
     }
 
-    // enemies
+    #pragma region |> enemies <|
+
+    glm::vec3 maxLightning = glm::vec3(1.0f) - Enemy::baseColor;
+
     m_shader->setBool("useColor", true);
-    m_shader->setVec3("color", Enemy::baseColor);
     for (const Enemy& enemy : gData.enemies)
     {
+        // // range visualization for first enemy
+        // m_shader->setVec3("color", glm::vec3(0.5f));
+        // renderCircle(enemy.m_position, Enemy::size * 1.414213 + enemy.m_range);
+
+        auto color =
+            Enemy::baseColor + static_cast<float>(enemy.isOnCooldown())
+            * maxLightning * enemy.cooldownPercentage();
+
+        // enemy bodies
+        m_shader->setVec3("color", color);
+
         renderRect(enemy.m_position, glm::vec2(Enemy::size), enemy.m_rotation);
     }
+
+    #pragma endregion ---------------------------------
 
     // player
     m_shader->setBool("useColor", true);
@@ -141,6 +156,8 @@ void Renderer::renderBackground(const Game& game) const
 
 void Renderer::DrawDebugWindow(const Game& game) const
 {
+    // GameData& mutData = const_cast<GameData&>(game.m_data);
+
     ImGui::SetNextWindowSize(ImVec2(250, 100), ImGuiCond_Once);
     ImGui::SetNextWindowPos(ImVec2(20, 20), ImGuiCond_Once);
 
@@ -156,22 +173,30 @@ void Renderer::DrawDebugWindow(const Game& game) const
 
     ImGui::Text("Game data");
     ImGui::Separator();
-        if (ImGui::CollapsingHeader("Player"))
+        if (ImGui::CollapsingHeader("Player", ImGuiTreeNodeFlags_DefaultOpen))
         {
             ImGui::Text("Player position: %7.2f, %7.2f",
                 game.m_data.player.m_position.x,
                 game.m_data.player.m_position.y
             );
-            ImGui::Text("Player health: %d/%d|",
+            ImGui::Text("Player health: %d/%d",
                 game.m_data.player.m_health,
                 game.m_data.player.m_maxHealth
             );
         }
-        if (ImGui::CollapsingHeader("Enemies"))
+        if (ImGui::CollapsingHeader("Enemies", ImGuiTreeNodeFlags_DefaultOpen))
         {
             ImGui::Text("Number of enemies: %zu", game.m_data.enemies.size());
+            ImGui::Text("Base enemy range: %.1f", game.m_data.enemies.front().m_range);
         }
     ImGui::Spacing();
+
+    ImGui::Text("Actions");
+    ImGui::Separator();
+        if (ImGui::Button("Heal player", ImVec2(100.0f, 20.0f)))
+        {
+            const_cast<Player&>(game.m_data.player).max();
+        }
 
     ImGui::Text("Display & input");
     ImGui::Separator();

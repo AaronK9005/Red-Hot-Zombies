@@ -71,6 +71,7 @@ void Game::update(const PlayerInput& input, float dt)
     collideBulletsAndEnemies();
     eraseDeadBullets();
     eraseDeadEnemies();
+    enemiesAttackPlayer();
 
     // repeatedlyPrintEnemyCount();
 }
@@ -94,6 +95,8 @@ void Game::updateEnemies(float dt)
     for (Enemy& enemy : m_data.enemies)
     {
         enemy.lookAt(player);
+
+        enemy.m_cd_timer -= dt;
         
         glm::vec2 diff = player - enemy.m_position;
         if (glm::length(diff) < (Enemy::size + m_data.player.m_size) / 2) continue;
@@ -137,6 +140,21 @@ void Game::eraseDeadEnemies()
     std::erase_if(m_data.enemies, [](const Enemy& enemy){
         return enemy.isDead();
     });
+}
+
+void Game::enemiesAttackPlayer()
+{
+    for (Enemy& enemy : m_data.enemies)
+    {
+        float distance = glm::length(
+            Player().m_position - enemy.m_position
+        ) - (Player().m_size + enemy.size) / 2;
+
+        if (enemy.canAttack(distance))
+        {
+            enemy.attack(player());
+        }
+    }
 }
 
 void Game::repeatedlyPrintPlayerPos() const
