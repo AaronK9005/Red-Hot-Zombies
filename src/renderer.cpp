@@ -44,7 +44,7 @@ void Renderer::render(const Game& game)
 
     #pragma region |> enemies <|
 
-    glm::vec3 maxLightning = glm::vec3(1.0f) - Enemy::baseColor;
+    glm::vec3 maxFlash = glm::vec3(1.0f) - Enemy::baseColor;
 
     m_shader->setBool("useColor", true);
     for (const Enemy& enemy : gData.enemies)
@@ -55,7 +55,7 @@ void Renderer::render(const Game& game)
 
         auto color =
             Enemy::baseColor + static_cast<float>(enemy.isOnCooldown())
-            * maxLightning * enemy.cooldownPercentage();
+            * maxFlash * enemy.cooldownPercentage();
 
         // enemy bodies
         m_shader->setVec3("color", color);
