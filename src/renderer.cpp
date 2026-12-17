@@ -72,6 +72,19 @@ void Renderer::render(const Game& game)
     renderCircle(gData.player.m_position, gData.player.m_size);
     glCheckError();
 
+    if (game.m_state == GameState::Respawning)
+    {
+        m_colorfadeShader.use();
+        m_colorfadeShader.setVec3("color", game.m_respawnColorFilter);
+        m_colorfadeShader.setFloat("fade", game.m_respawnColorAlpha);
+
+        m_colorfadeShader.setMat4("model", getScreenModelMat());
+        m_colorfadeShader.setMat4("view", m_camera->getViewMatrix());
+        m_colorfadeShader.setMat4("projection", m_projection);
+
+        m_meshes[(int)Shape::Rect].draw();
+    }
+
     // renderUI(game);
     DrawDebugWindow(game);
 }
@@ -95,6 +108,12 @@ bool Renderer::init(const Window& window, const Shader& shader, const Camera2D& 
     if (!m_bgShader.compile(SHADERS_PATH "basic.vert", SHADERS_PATH "background.frag"))
     {
         std::cout << "Renderer::init(): Failed to compile background shader\n";
+        return false;
+    }
+
+    if (!m_colorfadeShader.compile(SHADERS_PATH "basic.vert", SHADERS_PATH "colorfade.frag"))
+    {
+        std::cout << "Renderer::init(): Failed to compile colorFade shader\n";
         return false;
     }
     
@@ -136,13 +155,8 @@ void Renderer::renderBackground(const Game& game) const
 
     float opacity = game.m_paused ? PAUSE_OPACITY : 0.75f;
     m_bgShader.setFloat("opacity", opacity);
-
-    glm::mat4 model{1.0f};
-
-    model = glm::translate(model, glm::vec3(game.m_data.player.m_position, 0.0f));
-    model = glm::scale(model, glm::vec3(m_viewportSize, 1.0f));
     
-    m_bgShader.setMat4("model", model);
+    m_bgShader.setMat4("model", getScreenModelMat());
     m_bgShader.setMat4("view", m_camera->getViewMatrix());
     m_bgShader.setMat4("projection", m_projection);
 
@@ -187,7 +201,7 @@ void Renderer::DrawDebugWindow(const Game& game) const
         if (ImGui::CollapsingHeader("Enemies", ImGuiTreeNodeFlags_DefaultOpen))
         {
             ImGui::Text("Number of enemies: %zu", game.m_data.enemies.size());
-            ImGui::Text("Base enemy range: %.1f", game.m_data.enemies.front().m_range);
+            ImGui::Text("Base enemy range: %.1f", BasicAttack{}.m_range);
         }
     ImGui::Spacing();
 
@@ -366,6 +380,16 @@ bool Renderer::initTextures()
     const Texture& Renderer::getTexture(Tex texture) const
     {
         return m_textures[static_cast<int>(texture)];
+    }
+
+    glm::mat4 Renderer::getScreenModelMat() const
+    {
+        glm::mat4 model{1.0f};
+
+        model = glm::translate(model, glm::vec3(m_camera->m_position, 0.0f));
+        model = glm::scale(model, glm::vec3(m_viewportSize, 1.0f));
+
+        return model;
     }
     
     #pragma endregion ---------------------------------

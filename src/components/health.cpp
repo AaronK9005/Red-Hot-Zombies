@@ -16,7 +16,7 @@ int HealthComponent::takeDamage(int dmg)
     return m_health;
 }
 
-float HealthComponent::percentage() const
+constexpr float HealthComponent::percentage() const
 {
     return 
         static_cast<float>(m_health) /

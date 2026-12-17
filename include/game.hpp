@@ -14,6 +14,10 @@ struct Game
 
     bool m_paused = false;
 
+    float m_respawnProgress = 0.0f;
+    glm::vec3 m_respawnColorFilter{0.0f};
+    float m_respawnColorAlpha = 0.0f;
+
     Game();
     ~Game();
 
@@ -27,6 +31,8 @@ private:
     void eraseDeadBullets();
     void eraseDeadEnemies();
     void enemiesAttackPlayer();
+
+    void handleRespawning(float dt);
 
     Player& player() { return m_data.player; }
     const Player& Player() const { return m_data.player; }

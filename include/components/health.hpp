@@ -11,10 +11,10 @@ public:
     HealthComponent() = default;
     HealthComponent(int max);
 
-    bool isDead() const { return m_health == 0; }
+    constexpr bool isDead() const { return m_health == 0; }
     int modify(int value); // returns post modify health
     int takeDamage(int dmg);
     void die() { m_health = 0; }
     void max() { m_health = m_maxHealth; }
-    float percentage() const;
+    constexpr float percentage() const;
 };

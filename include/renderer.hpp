@@ -35,6 +35,7 @@ class Renderer {
     std::array<Texture, TEXTURE_COUNT> m_textures;
 
     Shader m_bgShader{};
+    Shader m_colorfadeShader{};
 
 public:
     bool init(const Window& window, const Shader& shader, const Camera2D& camera);
@@ -42,11 +43,14 @@ public:
     void setCamera(const Camera2D& camera);
     void setShader(const Shader& shader);
     void setViewportSize(glm::vec2 const& viewport);
+    // void setColorOverlay(glm::vec3 const& color, float alpha) const;
     glm::mat4 getProjectionMatrix() const { return m_projection; }
 
 private:
     bool loadTexture(Tex texture, std::string_view filepath);
     const Texture& getTexture(Tex texture) const;
+
+    glm::mat4 getScreenModelMat() const;
 
     void updateProjectionMatrix();
     void setViewMatrixWithFallback() const;

@@ -7,6 +7,7 @@
 #include "platform/input.hpp"
 #include "timer.hpp"
 
+#pragma region |> lifetime <|
 Game::Game()
 {
 
@@ -23,10 +24,18 @@ bool Game::init(const glm::ivec2& size)
 
     return true;
 }
+#pragma endregion ---------------------------------
 
 PlayerInput Game::handleInput()
 {
     PlayerInput input = {};
+
+    if (
+        m_state == GameState::Respawning
+    )
+    {
+        return input;
+    }
 
     input.moveDirection.x = Input::isPressed(Key::D) - Input::isPressed(Key::A);
     input.moveDirection.y = Input::isPressed(Key::W) - Input::isPressed(Key::S);
@@ -46,6 +55,17 @@ void Game::update(const PlayerInput& input, float dt)
 {
     if (input.togglePause) m_paused = !m_paused;
     if (m_paused) return;
+
+    if (Player().isDead())
+    {
+        m_state = GameState::Respawning;
+    }
+
+    if (m_state == GameState::Respawning)
+    {
+        handleRespawning(dt);
+        return;
+    }
 
     {
         glm::vec2 moveVec = input.moveDirection * dt;
@@ -154,6 +174,62 @@ void Game::enemiesAttackPlayer()
         {
             enemy.attack(player());
         }
+    }
+}
+
+void Game::handleRespawning(float dt)
+{
+    if (!Player().isDead())
+    {
+        m_respawnProgress = 0.0f;
+        m_state = GameState::Playing;
+    }
+    
+    float& progress = m_respawnProgress;
+
+    static constexpr float blood_th = 0.25f;
+    static constexpr float fading_th = blood_th + 1.0f;
+    static constexpr float darkness_th = fading_th + 1.0f;
+    static constexpr float flash_th = darkness_th + 0.25f;
+    static constexpr float toNormal_th = flash_th + 1.0f;
+
+    progress += dt;
+
+    if (progress < blood_th)
+    {
+        m_respawnColorFilter = glm::vec3(1.0f, 0.0f, 0.0f);
+        constexpr float bloodDuration = blood_th;
+        m_respawnColorAlpha = progress / bloodDuration;
+    } else
+    if (progress < fading_th)
+    {
+        m_respawnColorFilter = glm::vec3(0.0f);
+        constexpr float fadingDuration = fading_th - blood_th;
+        m_respawnColorAlpha = (progress - blood_th) / fadingDuration;
+    } else
+    if (progress < darkness_th)
+    {
+        m_respawnColorFilter = glm::vec3(0.0f);
+        m_respawnColorAlpha = 1.0f;
+    } else
+    if (progress < flash_th)
+    {
+        m_respawnColorFilter = glm::vec3(1.0f);
+        constexpr float flashDuration = flash_th - darkness_th;
+        m_respawnColorAlpha = (progress - darkness_th) / flashDuration;
+    } else
+    if (progress < toNormal_th)
+    {
+        m_respawnColorFilter = glm::vec3(0.0f);
+        constexpr float toNormalDuration = toNormal_th - flash_th;
+        m_respawnColorAlpha = (progress - flash_th) / toNormalDuration;
+    }
+    else
+    {
+        m_data = {};
+        m_state = GameState::Playing;
+        m_respawnProgress = 0.0f;
+        // m_respawnColorAlpha = 0.0f;
     }
 }
 
