@@ -67,20 +67,21 @@ void Game::update(const PlayerInput& input, float dt)
         return;
     }
 
-    {
-        glm::vec2 moveVec = input.moveDirection * dt;
-        if (input.sprint) moveVec *= Player::SPRINT_MOD;
+    // {
+    //     glm::vec2 moveVec = input.moveDirection * dt;
+    //     if (input.sprint) moveVec *= Player::SPRINT_MOD;
 
-        m_data.player.move(moveVec);
-    }
+    //     m_data.player.move(moveVec);
+    // }
 
-    m_data.player.lookAt(Input::getMousePos_world());
-    glm::vec2 faceDir = m_data.player.faceDir();
+    // m_data.player.lookAt(Input::getMousePos_world());
+    player().baseUpdate(input, dt);
+    glm::vec2 faceDir = Player().faceDir();
 
     if (input.fire)
     {
         m_data.bullets.emplace_back(
-            m_data.player.m_position + faceDir * m_data.player.m_size / 2.f,
+            Player().m_position + faceDir * Player().m_size / 2.f,
             faceDir,
             2.0f // lifetime in seconds
         );

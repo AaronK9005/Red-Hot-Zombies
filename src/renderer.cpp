@@ -189,13 +189,17 @@ void Renderer::DrawDebugWindow(const Game& game) const
     ImGui::Separator();
         if (ImGui::CollapsingHeader("Player", ImGuiTreeNodeFlags_DefaultOpen))
         {
-            ImGui::Text("Player position: %7.2f, %7.2f",
+            ImGui::Text("position: %7.2f, %7.2f",
                 game.m_data.player.m_position.x,
                 game.m_data.player.m_position.y
             );
-            ImGui::Text("Player health: %d/%d",
+            ImGui::Text("health: %d/%d",
                 game.m_data.player.m_health,
                 game.m_data.player.m_maxHealth
+            );
+            ImGui::Text("stamina: %.1f/%.1f",
+                game.m_data.player.m_stamina,
+                game.m_data.player.m_maxStamina
             );
         }
         if (ImGui::CollapsingHeader("Enemies", ImGuiTreeNodeFlags_DefaultOpen))
