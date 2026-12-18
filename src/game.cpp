@@ -6,6 +6,7 @@
 
 #include "platform/input.hpp"
 #include "timer.hpp"
+#include "rng.hpp"
 
 #pragma region |> lifetime <|
 Game::Game()
@@ -20,8 +21,6 @@ Game::~Game()
 
 bool Game::init(const glm::ivec2& size)
 {
-    // m_data.player.m_position = glm::vec2(size) * 0.5f;
-
     return true;
 }
 #pragma endregion ---------------------------------
@@ -110,7 +109,11 @@ void Game::updateEnemies(float dt)
     static RepeatingTimer repTimer(seconds(1));
     if (repTimer.update())
     {
-        m_data.enemies.emplace_back(player + glm::vec2(200.0f, 0.0f));
+        float spawnDistance = getRandomInt(rng, 1'000, 1'500);
+        glm::vec2 spawnDirection = getRandomUnitVec2(rng);
+
+        m_data.enemies.emplace_back(
+            player + spawnDirection * spawnDistance);
     }
 
     for (Enemy& enemy : m_data.enemies)

@@ -6,6 +6,9 @@
 #include "game_data.hpp"
 #include "game_state.hpp"
 
+// ranlux24_base
+#include <random>
+
 struct Game
 {
     GameState m_state = GameState::Playing;
@@ -17,6 +20,8 @@ struct Game
     float m_respawnProgress = 0.0f;
     glm::vec3 m_respawnColorFilter{0.0f};
     float m_respawnColorAlpha = 0.0f;
+
+    std::ranlux24_base rng{ std::random_device{}()};
 
     Game();
     ~Game();
